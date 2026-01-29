@@ -28,13 +28,13 @@ type Pool struct {
 	Type         string                 `json:"type" yaml:"type"`
 	Purpose      string                 `json:"purpose" yaml:"purpose"`
 	Items        []Item                 `json:"items" yaml:"items"`
-	Query        map[string]interface{} `json:"query,omitempty" yaml:"query,omitempty"`
 }
 
 // Item defines a single CDN endpoint
 type Item struct {
 	Host     string `json:"host" yaml:"host"`
 	Priority int    `json:"priority" yaml:"priority"`
+	Extra    string `json:"extra,omitempty" yaml:"extra,omitempty"`
 }
 
 // Diagnostic contains diagnostic information

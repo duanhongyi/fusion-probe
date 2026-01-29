@@ -71,8 +71,7 @@ logging:
   format: "json"          # 日志格式: json, text
 ```
 
-#### 监控配置
-监控功能已移除，以保持服务简洁。如需监控，请集成外部监控解决方案。
+
 
 ## 🌐 API端点
 
@@ -82,7 +81,11 @@ logging:
 ### 配置获取
 - `GET /api/v1/routing-config` - 获取路由配置
 
+### CDN验证
+- `GET /api/v1/sign` - CDN签名验证接口
+
 当前服务专注于核心功能，保持简洁的API设计。
+- `GET /api/v1/sign` - CDN签名验证接口
 
 ## 📊 响应格式
 
@@ -160,7 +163,6 @@ docker build -t fusion-probe:latest .
 docker run -d \
   --name fusion-probe \
   -p 8080:8080 \
-  -p 9090:9090 \
   -v $(pwd)/config.yaml:/app/config.yaml:ro \
   fusion-probe:latest
 ```
@@ -170,6 +172,12 @@ docker run -d \
 ```bash
 # 启动服务
 docker-compose up -d
+```
+
+查看服务状态：
+```bash
+docker-compose ps
+docker-compose logs -f fusion-probe
 ```
 
 ## 🛠️ 命令行使用
@@ -260,8 +268,7 @@ docker-compose logs -f fusion-probe
 ./fusion-probe --log-level debug 2>&1 | grep -E "(ERROR|WARN)"
 ```
 
-### 性能指标
-访问 `http://localhost:9090/metrics` 获取Prometheus格式的性能指标。
+
 
 ## 🧪 开发指南
 

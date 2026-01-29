@@ -2,6 +2,8 @@ package service
 
 import (
 	"crypto/rand"
+	"crypto/sha256"
+	"encoding/hex"
 	"fmt"
 	"log/slog"
 	"sync"
@@ -136,6 +138,7 @@ func (s *RoutingService) buildPoolItems(itemsCfg []config.ItemConfig) []model.It
 		items = append(items, model.Item{
 			Host:     itemCfg.Host,
 			Priority: itemCfg.Priority,
+			Extra:    s.generateExtra(),
 		})
 	}
 	
@@ -200,4 +203,14 @@ func (g *requestIDGenerator) generate() string {
 	rand.Read(bytes)
 	
 	return fmt.Sprintf("%s_%x_%d_%x", g.prefix, timestamp, g.counter, bytes)
+}
+
+// generateExtra 生成 expires 和 sign 并拼成 extra 字符串
+func (s *RoutingService) generateExtra() string {
+	now := time.Now().Unix()
+	expires := now + s.config.Routing.SignExpires
+	hashInput := fmt.Sprintf("%d%s", expires, s.config.Routing.SignSecretKey)
+	hash := sha256.Sum256([]byte(hashInput))
+	sign := hex.EncodeToString(hash[:])
+	return fmt.Sprintf("expires=%d&sign=%s", expires, sign)
 }

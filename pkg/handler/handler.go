@@ -2,9 +2,12 @@ package handler
 
 import (
 	"context"
+	"crypto/sha256"
+	"encoding/hex"
 	"fmt"
 	"log/slog"
 	"net/http"
+	"strconv"
 	"time"
 
 	"github.com/gin-gonic/gin"
@@ -39,6 +42,7 @@ func NewServer(cfg *config.Config, routingService *service.RoutingService) *Serv
 	// API路由组
 	apiV1 := router.Group("/api/v1")
 	{
+		apiV1.GET("/sign", signHandler(cfg))
 		apiV1.GET("/routing-config", getRoutingConfigHandler(routingService))
 	}
 	
@@ -57,10 +61,7 @@ func NewServer(cfg *config.Config, routingService *service.RoutingService) *Serv
 	}
 }
 
-// CreateServer creates and configures the HTTP server
-func CreateServer(cfg *config.Config, routingService *service.RoutingService) *Server {
-	return NewServer(cfg, routingService)
-}
+
 
 // Start starts the HTTP server
 func (s *Server) Start() error {
@@ -127,6 +128,47 @@ func healthHandler(c *gin.Context) {
 func getRoutingConfigHandler(service *service.RoutingService) gin.HandlerFunc {
 	return func(c *gin.Context) {
 		config := service.GetRoutingConfig()
-		c.JSON(http.StatusOK, config)
+		// 使用 JSON 序列化器，并设置 EscapeHTML: false 避免对 & 字符进行转义
+		c.PureJSON(http.StatusOK, config)
+	}
+}
+
+func signHandler(cfg *config.Config) gin.HandlerFunc {
+	return func(c *gin.Context) {
+		expiresStr := c.Query("expires")
+		signStr := c.Query("sign")
+
+		if expiresStr == "" || signStr == "" {
+			c.JSON(http.StatusForbidden, gin.H{"error": "missing expires or sign parameter"})
+			return
+		}
+
+		expires, err := strconv.ParseInt(expiresStr, 10, 64)
+		if err != nil {
+			c.JSON(http.StatusForbidden, gin.H{"error": "invalid expires parameter"})
+			return
+		}
+
+		now := time.Now().Unix()
+		if now > expires {
+			c.JSON(http.StatusForbidden, gin.H{"error": "request expired"})
+			return
+		}
+
+		if cfg.Routing.SignSecretKey == "" {
+			c.JSON(http.StatusInternalServerError, gin.H{"error": "sign_secret_key not configured"})
+			return
+		}
+
+		hashInput := fmt.Sprintf("%d%s", expires, cfg.Routing.SignSecretKey)
+		hash := sha256.Sum256([]byte(hashInput))
+		expectedSign := hex.EncodeToString(hash[:])
+
+		if signStr != expectedSign {
+			c.JSON(http.StatusForbidden, gin.H{"error": "invalid signature"})
+			return
+		}
+
+		c.JSON(http.StatusOK, gin.H{"status": "ok"})
 	}
 }

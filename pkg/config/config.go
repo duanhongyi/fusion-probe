@@ -10,10 +10,9 @@ import (
 
 // Config represents the application configuration
 type Config struct {
-	Server     ServerConfig     `mapstructure:"server"`
-	Routing    RoutingConfig    `mapstructure:"routing"`
-	Logging    LoggingConfig    `mapstructure:"logging"`
-	Monitoring MonitoringConfig `mapstructure:"monitoring"`
+	Server  ServerConfig  `mapstructure:"server"`
+	Routing RoutingConfig `mapstructure:"routing"`
+	Logging LoggingConfig `mapstructure:"logging"`
 }
 
 // ServerConfig contains server-related configuration
@@ -31,6 +30,8 @@ type RoutingConfig struct {
 	Strategy        StrategyConfig    `mapstructure:"strategy"`
 	Pools           []PoolConfig      `mapstructure:"pools"`
 	Diagnostic      DiagnosticConfig  `mapstructure:"diagnostic"`
+	SignExpires     int64             `mapstructure:"sign_expires"`
+	SignSecretKey   string            `mapstructure:"sign_secret_key"`
 }
 
 // StrategyConfig defines the failover strategy
@@ -55,11 +56,8 @@ type PoolConfig struct {
 
 // ItemConfig defines a single CDN endpoint
 type ItemConfig struct {
-	Host     string                 `mapstructure:"host"`
-	Priority int                    `mapstructure:"priority"`
-	Tags     []string               `mapstructure:"tags"`
-	Health   string                 `mapstructure:"health"`
-	Cap      map[string]interface{} `mapstructure:"cap"`
+	Host     string `mapstructure:"host"`
+	Priority int    `mapstructure:"priority"`
 }
 
 // DiagnosticConfig contains diagnostic information
@@ -75,11 +73,7 @@ type LoggingConfig struct {
 	Format string `mapstructure:"format"`
 }
 
-// MonitoringConfig contains monitoring configuration
-type MonitoringConfig struct {
-	Enabled bool   `mapstructure:"enabled"`
-	Address string `mapstructure:"address"`
-}
+
 
 // LoadConfig loads the application configuration from config.yaml
 func LoadConfig(configPath string) (*Config, error) {
@@ -167,8 +161,8 @@ func (c *Config) Validate() error {
 		}
 	}
 	
-	if c.Monitoring.Enabled && c.Monitoring.Address == "" {
-		return fmt.Errorf("monitoring address is required when monitoring is enabled")
+	if c.Routing.SignSecretKey == "" {
+		return fmt.Errorf("routing.sign_secret_key is required")
 	}
 	
 	return nil
@@ -213,10 +207,6 @@ func (c *Config) applyDefaults() {
 	}
 	if c.Logging.Format == "" {
 		c.Logging.Format = "json"
-	}
-	
-	if c.Monitoring.Enabled && c.Monitoring.Address == "" {
-		c.Monitoring.Address = ":9090"
 	}
 }
 

@@ -51,8 +51,8 @@ EXPOSE 8080
 
 # Health check
 HEALTHCHECK --interval=30s --timeout=3s --start-period=5s --retries=3 \
-    CMD ["/app/fusion-probe", "api", "server", "--help"] || exit 1
+    CMD wget -q --spider http://localhost:8080/health || exit 1
 
 # Command to run the binary
 ENTRYPOINT ["/app/fusion-probe"]
-CMD ["api", "server"]
+CMD ["--config", "/app/config.yaml"]
