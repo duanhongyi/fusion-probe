@@ -6,9 +6,6 @@
 *.test
 *.out
 
-# 二进制文件
-fusion-probe
-
 # Go workspace
 go.work
 
@@ -30,5 +27,4 @@ Thumbs.db
 *.tmp
 
 # 构建输出
-/build/
-/dist/
+/_dist/
