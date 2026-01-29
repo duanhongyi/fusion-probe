@@ -1,0 +1,50 @@
+# Git files
+.git
+.gitignore
+
+# Go build cache
+*.exe
+*.dll
+*.so
+*.dylib
+
+# Test binary, built with `go test -c`
+*.test
+
+# Output of the go coverage tool
+*.out
+
+# Go workspace file
+go.work
+
+# Binary
+fusion-probe
+
+# IDE files
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Documentation
+README.md
+docs/
+
+# Docker files
+Dockerfile*
+docker-compose*
+.dockerignore
+
+# CI files
+.github/
+.travis.yml
+.circleci/
+
+# Temporary files
+*.tmp
+*.log

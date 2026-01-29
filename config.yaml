@@ -1,0 +1,37 @@
+server:
+  port: 8080
+  read_timeout: 30s
+  write_timeout: 30s
+  idle_timeout: 60s
+
+routing:
+  ttl: 30
+  strategy:
+    failover: "client"
+    switch_on: ["dns_error", "tcp_timeout", "http_5xx", "m3u8_stuck"]
+    retry:
+      per_host: 1
+      backoff_ms: [200, 500]
+  pools:
+    - type: "vod_domain"
+      purpose: "play"
+      items:
+        - host: "https://sine-vod-cdn-a01.mxcdp.com"
+          priority: 10
+        - host: "https://sine-vod-cdn-a02.mxcdp.com"
+          priority: 20
+    - type: "live_domain"
+      purpose: "play"
+      items:
+        - host: "https://sine-live-cdn-a01.mxcdp.com"
+          priority: 10
+        - host: "https://sine-live-cdn-a02.mxcdp.com"
+          priority: 20
+  diagnostic:
+    live_origin_mode: "gateway"
+    active_origin: "A"
+    note: "client should switch domain on network failures; stuck handled by server"
+
+logging:
+  level: "info"
+  format: "json"
